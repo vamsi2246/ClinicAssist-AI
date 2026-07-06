@@ -85,3 +85,15 @@ class AppointmentResponse(BaseModel):
     treatment: str
     date: str
     time: str
+
+
+class AppointmentUpdate(BaseModel):
+    caller_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    phone: Optional[str] = Field(default=None)
+    email: Optional[EmailStr] = Field(default=None)
+    treatment: Optional[str] = Field(default=None)
+    appointment_date: Optional[str] = Field(default=None)
+    appointment_time: Optional[str] = Field(default=None)
+    status: Optional[str] = Field(default=None)
+    notes: Optional[str] = Field(default=None)
+

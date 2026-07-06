@@ -202,3 +202,87 @@ class AppointmentService:
         clean_date = date_str.replace("-", "")
 
         return f"BK-{clean_date}-{initials}{last_4}"
+
+    def update_appointment(
+        self, 
+        booking_id: str, 
+        updates_in: any  # AppointmentUpdate
+    ) -> Appointment:
+        """
+        Updates an existing appointment with validation on changed fields.
+        """
+        appointment = self.sheets_repo.get_by_id(booking_id)
+        if not appointment:
+            raise NotFoundException(f"Booking with ID '{booking_id}' not found.")
+
+        updates_dict = {}
+        
+        # 1. Validate caller details if updated
+        new_name = updates_in.caller_name or appointment.caller_name
+        new_phone = updates_in.phone or appointment.phone
+        new_email = updates_in.email or appointment.email
+        
+        if updates_in.caller_name or updates_in.phone or updates_in.email:
+            self.validation.validate_caller_info(new_name, new_phone, new_email)
+            if updates_in.caller_name:
+                updates_dict["Caller Name"] = updates_in.caller_name
+                appointment.caller_name = updates_in.caller_name
+            if updates_in.phone:
+                updates_dict["Phone"] = updates_in.phone
+                appointment.phone = updates_in.phone
+            if updates_in.email:
+                updates_dict["Email"] = updates_in.email
+                appointment.email = updates_in.email
+
+        # 2. Validate treatment if updated
+        if updates_in.treatment:
+            normalized_treatment = self.validation.normalize_treatment(updates_in.treatment)
+            updates_dict["Treatment"] = normalized_treatment
+            appointment.treatment = normalized_treatment
+
+        # 3. Validate new slot if date/time changes
+        new_date = updates_in.appointment_date or appointment.appointment_date
+        new_time = updates_in.appointment_time or appointment.appointment_time
+        
+        if updates_in.appointment_date or updates_in.appointment_time:
+            # Only validate if the slot is actually different
+            if new_date != appointment.appointment_date or new_time != appointment.appointment_time:
+                self.validation.validate_appointment_slot(new_date, new_time)
+                
+                # Check slot lock
+                lock_key = f"lock:slot:{new_date}:{new_time}"
+                if not self.cache_repo.acquire_lock(lock_key, ttl_seconds=60):
+                    raise SlotUnavailableException("The slot is temporarily locked by another action.")
+                    
+                try:
+                    if self.sheets_repo.check_slot_taken(new_date, new_time):
+                        raise SlotUnavailableException("This time slot is already booked.")
+                finally:
+                    self.cache_repo.release_lock(lock_key)
+                    
+                updates_dict["Appointment Date"] = new_date
+                updates_dict["Appointment Time"] = new_time
+                appointment.appointment_date = new_date
+                appointment.appointment_time = new_time
+
+        # 4. Handle status updates
+        if updates_in.status:
+            valid_statuses = {"confirmed", "cancelled", "rescheduled", "pending"}
+            if updates_in.status.lower() not in valid_statuses:
+                raise ValidationException(f"Status must be one of {valid_statuses}")
+            updates_dict["Status"] = updates_in.status.lower()
+            appointment.status = updates_in.status.lower()
+
+        # 5. Handle notes
+        if updates_in.notes is not None:
+            updates_dict["Notes"] = updates_in.notes
+            appointment.notes = updates_in.notes
+
+        # Persist to Google Sheets
+        if updates_dict:
+            success = self.sheets_repo.client.update_row_by_booking_id(booking_id, updates_dict)
+            if not success:
+                raise NotFoundException(f"Could not write updates for Booking ID '{booking_id}'.")
+                
+        return appointment
+

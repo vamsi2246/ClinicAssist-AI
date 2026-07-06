@@ -113,11 +113,12 @@ def test_reschedule_appointment_endpoint(client, mock_sheets_client):
 
 
 def test_analytics_protection_and_retrieval(client, mock_sheets_client):
-    # Unauthorized request (missing or bad API Key)
+    # Unauthorized request (missing or bad Token)
     response = client.get("/api/v1/analytics")
-    assert response.status_code == 422  # Missing header validation
+    assert response.status_code == 401
+    assert "token missing" in response.json()["detail"].lower()
 
-    response = client.get("/api/v1/analytics", headers={"X-API-Key": "invalid_key"})
+    response = client.get("/api/v1/analytics", headers={"Authorization": "Bearer invalid_token"})
     assert response.status_code == 401
     
     # Authorized request
@@ -127,7 +128,11 @@ def test_analytics_protection_and_retrieval(client, mock_sheets_client):
         ["BK-123", "2026-07-06T00:00:00Z", "Alice Smith", "+15559876543", "alice@example.com", "Teeth Whitening", "2026-07-11", "10:00", "confirmed", ""]
     ]
     
-    response = client.get("/api/v1/analytics", headers={"X-API-Key": "mock_analytics_key"})
+    # Login to get valid token
+    login_res = client.post("/api/v1/auth/login", json={"username": "admin", "password": "password123"})
+    token = login_res.json()["access_token"]
+    
+    response = client.get("/api/v1/analytics", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     res_json = response.json()
     assert res_json["total_bookings"] == 1

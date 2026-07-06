@@ -6,7 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.app.config import settings
 from src.app.utils.logger import logger
 from src.app.utils.exceptions import ClinicAssistException
-from src.app.controllers import webhook_controller, analytics_controller, health_controller
+from src.app.controllers import (
+    webhook_controller,
+    analytics_controller,
+    health_controller,
+    auth_controller,
+    appointment_controller
+)
 
 # Initialize FastAPI App
 app = FastAPI(
@@ -30,6 +36,8 @@ app.add_middleware(
 app.include_router(webhook_controller.router, prefix="/api/v1")
 app.include_router(analytics_controller.router, prefix="/api/v1")
 app.include_router(health_controller.router, prefix="/api/v1")
+app.include_router(auth_controller.router, prefix="/api/v1")
+app.include_router(appointment_controller.router, prefix="/api/v1")
 
 
 @app.exception_handler(ClinicAssistException)

@@ -4,23 +4,14 @@ from src.app.schemas.analytics import AnalyticsOverview
 from src.app.schemas.appointment import AppointmentResponse
 from src.app.repositories.sheets_repository import SheetsRepository
 from src.app.repositories.cache_repository import CacheRepository
-from src.app.dependencies import get_sheets_repository, get_cache_repository
+from src.app.dependencies import get_sheets_repository, get_cache_repository, get_current_admin
 
 router = APIRouter(prefix="/analytics", tags=["Clinic Analytics"])
-
-def verify_api_key(x_api_key: str = Header(...)) -> str:
-    """Protects the analytics route using a static API key header check."""
-    if x_api_key != settings.ANALYTICS_API_KEY:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or missing API key."
-        )
-    return x_api_key
 
 
 @router.get("", response_model=AnalyticsOverview)
 async def get_analytics_overview(
-    api_key: str = Depends(verify_api_key),
+    admin_username: str = Depends(get_current_admin),
     sheets_repo: SheetsRepository = Depends(get_sheets_repository),
     cache_repo: CacheRepository = Depends(get_cache_repository)
 ):

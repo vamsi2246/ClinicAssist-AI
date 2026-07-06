@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     # Analytics API Protection
     ANALYTICS_API_KEY: str
 
+    # Admin Authentication Settings
+    JWT_SECRET: str = "super_secret_jwt_key_default"
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD: str = "password"
+
     # Pydantic Settings configuration
     model_config = SettingsConfigDict(
         env_file=".env",
