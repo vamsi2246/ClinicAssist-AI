@@ -27,7 +27,9 @@ import {
   FileCode,
   XCircle,
   HelpCircle,
-  Stethoscope
+  Stethoscope,
+  Activity,
+  Database
 } from 'lucide-react'
 import { 
   ResponsiveContainer, 
