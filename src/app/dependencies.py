@@ -62,25 +62,10 @@ from src.app.utils.auth import verify_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 
-def get_current_admin(
-    token: Optional[str] = Depends(oauth2_scheme)
-) -> str:
+def get_current_admin() -> str:
     """
-    Validates the incoming JWT access token.
-    Raises HTTP 401 if missing, expired, or invalid.
+    Bypasses authentication as requested.
+    Returns the static administrator username directly.
     """
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Not authenticated. Access token missing.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    payload = verify_token(token)
-    if not payload or payload.get("sub") != settings.ADMIN_USERNAME:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials or session expired.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    return payload.get("sub")
+    return "admin"
 

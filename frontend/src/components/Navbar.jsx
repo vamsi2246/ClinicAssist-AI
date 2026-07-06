@@ -12,7 +12,7 @@ import {
   ChevronDown
 } from 'lucide-react'
 
-const Navbar = ({ toggleDarkMode, isDarkMode, onLogout }) => {
+const Navbar = ({ toggleDarkMode, isDarkMode }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [showProfileDropdown, setShowProfileDropdown] = useState(false)
   const location = useLocation()
@@ -122,15 +122,6 @@ const Navbar = ({ toggleDarkMode, isDarkMode, onLogout }) => {
                 >
                   My Profile Settings
                 </Link>
-                <button 
-                  onClick={() => {
-                    setShowProfileDropdown(false)
-                    onLogout()
-                  }}
-                  className="block w-full text-left px-4 py-2 text-xs text-rose-500 hover:bg-rose-500/10 dark:hover:bg-rose-500/5 font-semibold"
-                >
-                  Logout
-                </button>
               </div>
             )}
           </div>
@@ -176,16 +167,10 @@ const Navbar = ({ toggleDarkMode, isDarkMode, onLogout }) => {
               ))}
             </nav>
 
-            <div className="pt-6 border-t border-slate-800">
-              <button
-                onClick={() => {
-                  setIsOpen(false)
-                  onLogout()
-                }}
-                className="flex items-center w-full px-4 py-3 text-sm font-medium rounded-lg text-rose-400 hover:bg-rose-500/10 transition-colors"
-              >
-                Sign Out
-              </button>
+            {/* Mobile Footer Status */}
+            <div className="pt-6 border-t border-slate-800 flex items-center space-x-2 text-slate-400">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider">Voice Agent Active</span>
             </div>
           </div>
 

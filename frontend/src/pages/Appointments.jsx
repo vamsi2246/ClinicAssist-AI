@@ -36,9 +36,7 @@ const Appointments = () => {
     setIsLoading(true)
     setError('')
     try {
-      const token = localStorage.getItem('token')
       const response = await axios.get('/api/v1/appointments', {
-        headers: { Authorization: `Bearer ${token}` },
         params: {
           search: search || undefined,
           status: statusFilter || undefined
@@ -67,10 +65,7 @@ const Appointments = () => {
     if (!window.confirm(`Are you sure you want to cancel appointment ${bookingId}?`)) return
     
     try {
-      const token = localStorage.getItem('token')
-      await axios.delete(`/api/v1/appointments/${bookingId}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      await axios.delete(`/api/v1/appointments/${bookingId}`)
       // Refresh list
       fetchAppointments()
     } catch (err) {
@@ -85,12 +80,9 @@ const Appointments = () => {
     setModalLoading(true)
 
     try {
-      const token = localStorage.getItem('token')
       const response = await axios.put(`/api/v1/appointments/${editingBooking.booking_id}`, {
         appointment_date: newDate,
         appointment_time: newTime
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       })
 
       if (response.status === 200) {

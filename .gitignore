@@ -23,3 +23,9 @@ config/service_account.json
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Frontend Node modules & builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vite/

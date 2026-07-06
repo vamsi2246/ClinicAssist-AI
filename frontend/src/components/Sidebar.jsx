@@ -8,7 +8,6 @@ import {
   HelpCircle, 
   Settings as SettingsIcon, 
   Info, 
-  LogOut,
   Sparkles
 } from 'lucide-react'
 
@@ -53,15 +52,16 @@ const Sidebar = ({ onLogout }) => {
         ))}
       </nav>
 
-      {/* Logout Section */}
-      <div className="p-4 border-t border-slate-800">
-        <button
-          onClick={onLogout}
-          className="flex items-center w-full px-4 py-3 text-sm font-medium rounded-lg text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors duration-150"
-        >
-          <LogOut className="h-5 w-5 mr-3" />
-          Sign Out
-        </button>
+      {/* System Status Panel */}
+      <div className="p-5 border-t border-slate-800 flex items-center space-x-3">
+        <span className="relative flex h-3.5 w-3.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+        </span>
+        <div className="text-left">
+          <p className="text-xs font-bold text-white">Alex AI Active</p>
+          <span className="text-[10px] text-slate-500 font-semibold leading-none">Voice Line: Available</span>
+        </div>
       </div>
     </aside>
   )

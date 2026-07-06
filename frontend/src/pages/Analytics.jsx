@@ -29,10 +29,7 @@ const Analytics = () => {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.get('/api/v1/analytics', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await axios.get('/api/v1/analytics')
         setData(response.data)
       } catch (err) {
         console.error(err)
