@@ -1,0 +1,25 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & OS files
+.DS_Store
+.idea/
+.vscode/
+
+# Local Environment configuration (contains keys)
+.env
+
+# Google Cloud Service Account Credentials
+config/service_account.json
+
+# Test & Coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
