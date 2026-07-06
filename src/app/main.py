@@ -98,10 +98,29 @@ async def global_exception_handler(request: Request, exc: Exception):
     )
 
 
-@app.get("/")
-async def root():
-    return {
-        "message": "Welcome to ClinicAssist AI API. See /docs for interactive Swagger API documentation.",
-        "docs": "/docs",
-        "health": "/api/v1/health"
-    }
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+import os
+
+# Mount React static frontend in production
+DIST_DIR = os.path.join(os.getcwd(), "frontend", "dist")
+if os.path.exists(DIST_DIR):
+    app.mount("/assets", StaticFiles(directory=os.path.join(DIST_DIR, "assets")), name="static")
+
+    @app.get("/{catchall:path}")
+    async def serve_react_app(catchall: str):
+        # Exclude API prefixes and docs from catch-all to prevent overlapping errors
+        if catchall.startswith("api/") or catchall.startswith("docs") or catchall.startswith("openapi.json") or catchall.startswith("redoc"):
+            return JSONResponse(
+                status_code=status.HTTP_404_NOT_FOUND,
+                content={"error": "NotFound", "message": "API endpoint not found."}
+            )
+        return FileResponse(os.path.join(DIST_DIR, "index.html"))
+else:
+    @app.get("/")
+    async def root():
+        return {
+            "message": "Welcome to ClinicAssist AI API. See /docs for interactive Swagger API documentation.",
+            "docs": "/docs",
+            "health": "/api/v1/health"
+        }
