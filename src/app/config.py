@@ -11,20 +11,20 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "info"   # debug, info, warning, error
 
     # RetellAI Credentials
-    RETELL_API_KEY: str
-    RETELL_SIGNATURE_KEY: str
+    RETELL_API_KEY: str = "mock_retell_api_key_default"
+    RETELL_SIGNATURE_KEY: str = "mock_retell_signature_key_default"
 
     # Google Sheets Configuration
     GOOGLE_SERVICE_ACCOUNT_FILE: str = "config/service_account.json"
-    GOOGLE_SHEET_ID: str
+    GOOGLE_SHEET_ID: str = "mock_google_sheet_id_default"
     GOOGLE_SHEET_NAME: str = "Appointments"
 
     # SMTP Email Configuration
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 587
-    SMTP_USERNAME: str
-    SMTP_PASSWORD: str
-    SMTP_FROM_EMAIL: EmailStr
+    SMTP_USERNAME: str = "mock_smtp_username_default"
+    SMTP_PASSWORD: str = "mock_smtp_password_default"
+    SMTP_FROM_EMAIL: EmailStr = "noreply@clinicassist.ai"
     SMTP_FROM_NAME: str = "ClinicAssist Dental"
 
     # Clinic Business Hours & Rules
@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     CLINIC_TIMEZONE: str = "America/New_York"
 
     # Analytics API Protection
-    ANALYTICS_API_KEY: str
+    ANALYTICS_API_KEY: str = "mock_analytics_key_default"
 
     # Admin Authentication Settings
     JWT_SECRET: str = "super_secret_jwt_key_default"
