@@ -6,10 +6,10 @@
   "rewrites": [
     {
       "source": "/assets/:path*",
-      "destination": "/frontend/dist/assets/:path*"
+      "destination": "/assets/:path*"
     },
     {
-      "source": "/:path*",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
